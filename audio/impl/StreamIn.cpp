@@ -19,7 +19,6 @@
 #include "core/default/StreamIn.h"
 #include "core/default/Util.h"
 #include "common/all-versions/HidlSupport.h"
-#include <android-base/properties.h>
 
 //#define LOG_NDEBUG 0
 #define ATRACE_TAG ATRACE_TAG_AUDIO
@@ -43,7 +42,6 @@ using ::android::hardware::audio::CORE_TYPES_CPP_VERSION::implementation::CoreUt
 namespace util {
 using namespace ::android::hardware::audio::CORE_TYPES_CPP_VERSION::implementation::util;
 }
-using ::android::base::GetProperty;
 
 namespace {
 
@@ -530,16 +528,8 @@ Result StreamIn::doUpdateSinkMetadataV7(const SinkMetadata& sinkMetadata) {
 #endif  //  MAJOR_VERSION >= 7
 
 #if MAJOR_VERSION <= 6
-Return<void> StreamIn::updateSinkMetadata(const SinkMetadata& sinkMetadata) {
-    if (GetProperty("ro.product.vendor.device", "") == "nx606j") {
-        return Void();  // not supported by the HAL
-    } else {
-        if (mStream->update_sink_metadata == nullptr) {
-            return Void();  // not supported by the HAL
-        }
-        (void)doUpdateSinkMetadata(sinkMetadata);
-        return Void();
-    }
+Return<void> StreamIn::updateSinkMetadata(const SinkMetadata&) {
+    return Void();  // not supported by the HAL
 }
 #elif MAJOR_VERSION >= 7
 Return<Result> StreamIn::updateSinkMetadata(const SinkMetadata& sinkMetadata) {
