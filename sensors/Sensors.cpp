@@ -155,18 +155,33 @@ Return<Result> Sensors::activate(
     if (GetProperty("ro.product.vendor.device", "") == "nx606j") {
         LOG(ERROR) << "SensorHandle=" << sensor_handle << ", enable=" << enabled;
         if (sensor_handle == 36) { //prox
-            if (!audioDevice) {
-                ::android::hardware::audio::V6_0::IDevicesFactory::getService()->openDevice(
+            std::string value = enabled ? "1" : "0";
+            // The audio HAL may have restarted since the device was opened, the
+            // old proxy is dead then: open it again once
+            for (int attempt = 0; attempt < 2; attempt++) {
+                if (!audioDevice) {
+                    auto factory = ::android::hardware::audio::V6_0::IDevicesFactory::getService();
+                    if (factory != nullptr) {
+                        auto ret = factory->openDevice(
             "primary", [&](::android::hardware::audio::V6_0::Result, const sp<::android::hardware::audio::V6_0::IDevice>& result) {
-                        audioDevice = result;
-                    });
-            }
-            if (audioDevice != nullptr) {
+                                audioDevice = result;
+                            });
+                        if (!ret.isOk()) {
+                            audioDevice = nullptr;
+                        }
+                    }
+                }
+                if (audioDevice == nullptr) {
+                    LOG(ERROR) << "SensorHandle: " << "failed get primary deivce";
+                    break;
+                }
                 LOG(ERROR) << "SensorHandle: " << "get primary deivce";
-                std::string value = enabled ? "1" : "0";
-                audioDevice->setParameters({}, {{"ultrasound-usecase", value}});
-            } else {
-                LOG(ERROR) << "SensorHandle: " << "failed get primary deivce";
+                auto ret = audioDevice->setParameters({}, {{"ultrasound-usecase", value}});
+                if (ret.isOk()) {
+                    break;
+                }
+                LOG(ERROR) << "SensorHandle: setParameters failed: " << ret.description();
+                audioDevice = nullptr;
             }
         }
     }
