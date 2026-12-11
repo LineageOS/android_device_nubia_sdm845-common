@@ -162,7 +162,7 @@
 
     <EncoderProfile quality="720p" fileFormat="mp4" duration="30">
       <Video codec="h264"
-             bitRate="14000000"
+             bitRate="24000000"
              width="1280"
              height="720"
              frameRate="30" />
@@ -175,7 +175,7 @@
 
     <EncoderProfile quality="1080p" fileFormat="mp4" duration="30">
       <Video codec="h264"
-             bitRate="20000000"
+             bitRate="40000000"
              width="1920"
              height="1080"
              frameRate="30" />
